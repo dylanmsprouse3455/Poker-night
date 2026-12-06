@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Poker Night | Chip Tracker</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0b211c;color:#f3fff8;font:16px system-ui,sans-serif}main{max-width:490px;margin:auto;padding:20px 16px 36px}h1{margin:0 0 14px;font-size:30px}h2{margin:0 0 10px;font-size:21px}section{background:#15382e;border:1px solid #33584e;padding:16px;border-radius:17px;margin:12px 0}label{display:block;margin:11px 0 4px}input,select,button{font:inherit;border:1px solid #7f9e91;border-radius:10px;min-height:46px}input,select{width:100%;padding:8px;background:#f2fff9;color:#10261e}button{padding:9px 12px;font-weight:750;background:#abf0c7;color:#092717;cursor:pointer}button:disabled{opacity:.48;cursor:default}#chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.chip{min-height:61px;border:2px dashed currentColor;padding:4px}.chip span{display:block;font-size:12px}.white{background:#fff;color:#141414}.red{background:#a51930;color:white}.green{background:#127638;color:white}.blue{background:#1759a8;color:white}.black{background:#111;color:#fff}#balance{font-size:48px;font-weight:850;line-height:1.15}#blind{font-size:23px;font-weight:750;margin:6px 0 12px}p{margin:8px 0;color:#dcf4e6}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#msg{min-height:1.4em}[hidden]{display:none!important}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffdd77;outline-offset:3px}</style>
+<main><h1>♠ Poker Night</h1>
+<section id="setup"><h2>Set up your seat</h2><form id="form"><label for="start">Starting balance</label><input id="start" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="e.g. 200" required><label for="count">How many players, including you?</label><input id="count" type="number" min="2" max="20" step="1" value="5" inputmode="numeric" required><label for="right">Is the person on your right the small blind?</label><select id="right"><option value="yes">Yes</option><option value="no">No</option></select><div id="choose" hidden><label for="seat">Who is the first small blind?</label><select id="seat"></select></div><p>Starting with you, seats are numbered around the table to your left.</p><button type="submit">Start tracking</button></form></section>
+<div id="game" hidden><section><p>Remaining balance</p><div id="balance" aria-live="polite"></div><div id="chips"></div><p id="spent"></p><p id="msg" role="status"></p><div class="actions"><button id="undo">Undo last chip</button></div></section>
+<section><h2 id="hand"></h2><div id="blind" aria-live="polite"></div><button id="next">Next hand →</button><p>The blind advances one seat each hand. This doesn’t change your balance.</p></section><button id="reset">New table</button></div>
+<p id="storage">Tracking only. Nothing is sent or paid. Saved on this browser when storage is available.</p></main>
+<script>
+const $=id=>document.getElementById(id), key='poker-night-chip-tracker-v1';
+const values=[[1,'White'],[5,'Red'],[10,'Green'],[20,'Blue'],[100,'Black']];
+let s=null;try{s=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+function seatName(i,n){return i===0?'You (seat 1)':i===n-1?'Player '+n+' (on your right)':i===1?'Player 2 (on your left)':'Player '+(i+1)}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('storage').textContent='Tracking only. Browser storage is unavailable, so keep this page open.'}}
+function setSeats(){
+ const old=$('seat').value,n=Number($('count').value);
+ $('choose').hidden=$('right').value==='yes';$('seat').replaceChildren();
+ if(Number.isInteger(n)&&n>=2&&n<=20){for(let i=0;i<n;i++){const o=document.createElement('option');o.value=i;o.textContent=seatName(i,n);$('seat').append(o)}if(old!==''&&Number(old)<n)$('seat').value=old}
+}
+function render(){
+ $('setup').hidden=!!s;$('game').hidden=!s;if(!s)return;
+ $('balance').textContent=s.balance.toLocaleString();$('spent').textContent='Chips counted this hand: '+s.taps.reduce((a,b)=>a+b,0);
+ $('hand').textContent='Hand '+s.hand;$('blind').textContent='Small blind: '+seatName(s.blind,s.n);
+ $('undo').disabled=s.taps.length===0;
+}
+for(const [amount,color] of values){const b=document.createElement('button');b.className='chip '+color.toLowerCase();b.textContent=amount;const t=document.createElement('span');t.textContent=color;b.append(t);
+ b.onclick=()=>{if(!s)return;if(amount>s.balance){$('msg').textContent='Not enough balance for a '+amount+' chip.';return}s.balance-=amount;s.taps.push(amount);$('msg').textContent=color+' chip: −'+amount;save();render()};$('chips').append(b)}
+$('count').oninput=setSeats;$('right').onchange=setSeats;
+$('form').onsubmit=e=>{e.preventDefault();const n=Number($('count').value),balance=Number($('start').value);if(!Number.isInteger(n)||n<2||n>20||!Number.isSafeInteger(balance)||balance<0||$('start').value==='')return;s={n,balance,blind:$('right').value==='yes'?n-1:Number($('seat').value),hand:1,taps:[]};$('msg').textContent='';save();render()};
+$('next').onclick=()=>{s.blind=(s.blind+1)%s.n;s.hand++;s.taps=[];$('msg').textContent='';save();render()};
+$('undo').onclick=()=>{if(!s.taps.length)return;const o=s.taps.pop();s.balance+=o;$('msg').textContent='Restored '+o+'.';save();render()};
+$('reset').onclick=()=>{if(confirm('Start a new table and clear this balance?')){s=null;save();render()}};
+setSeats();render();
+</script></html>
