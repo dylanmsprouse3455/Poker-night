@@ -24,35 +24,12 @@ function render(){
  $('hand').textContent='Hand '+s.hand;$('blind').textContent='Small blind: '+seatName(s.blind,s.n);
  $('undo').disabled=s.taps.length===0;
 }
-for(const [amount,color] of values){const b=document.createElement('button');b.className='chip '+color.toLowerCase();b.textContent='const t=document.createElement('span');t.textContent=color;b.append(t);
- b.onclick=()=>{if(!s)return;if(amount>s.balance){$('msg').textContent='Not enough balance for a ;return}s.balance-=amount;s.taps.push(amount);$('msg').textContent=color+' chip: −'+usd.format(amount);save();render()};$('chips').append(b)}
+for(const [amount,color] of values){const b=document.createElement('button');b.className='chip '+color.toLowerCase();b.textContent='$'+amount;const t=document.createElement('span');t.textContent=color;b.append(t);
+ b.onclick=()=>{if(!s)return;if(amount>s.balance){$('msg').textContent='Not enough balance for a $'+amount+' chip.';return}s.balance-=amount;s.taps.push(amount);$('msg').textContent=color+' chip: −'+usd.format(amount);save();render()};$('chips').append(b)}
 $('count').oninput=setSeats;$('right').onchange=setSeats;
 $('form').onsubmit=e=>{e.preventDefault();const n=Number($('count').value),balance=Number($('start').value);if(!Number.isInteger(n)||n<2||n>20||!Number.isSafeInteger(balance)||balance<0||$('start').value==='')return;s={n,balance,blind:$('right').value==='yes'?n-1:Number($('seat').value),hand:1,taps:[]};$('msg').textContent='';save();render()};
 $('next').onclick=()=>{s.blind=(s.blind+1)%s.n;s.hand++;s.taps=[];$('msg').textContent='';save();render()};
 $('undo').onclick=()=>{if(!s.taps.length)return;const o=s.taps.pop();s.balance+=o;$('msg').textContent='Restored '+usd.format(o)+'.';save();render()};
-$('reset').onclick=()=>{if(confirm('Start a new table and clear this balance?')){s=null;save();render()}};
-setSeats();render();
-</script></html>+amount;const t=document.createElement('span');t.textContent=color;b.append(t);
- b.onclick=()=>{if(!s)return;if(amount>s.balance){$('msg').textContent='Not enough balance for a '+amount+' chip.';return}s.balance-=amount;s.taps.push(amount);$('msg').textContent=color+' chip: −'+amount;save();render()};$('chips').append(b)}
-$('count').oninput=setSeats;$('right').onchange=setSeats;
-$('form').onsubmit=e=>{e.preventDefault();const n=Number($('count').value),balance=Number($('start').value);if(!Number.isInteger(n)||n<2||n>20||!Number.isSafeInteger(balance)||balance<0||$('start').value==='')return;s={n,balance,blind:$('right').value==='yes'?n-1:Number($('seat').value),hand:1,taps:[]};$('msg').textContent='';save();render()};
-$('next').onclick=()=>{s.blind=(s.blind+1)%s.n;s.hand++;s.taps=[];$('msg').textContent='';save();render()};
-$('undo').onclick=()=>{if(!s.taps.length)return;const o=s.taps.pop();s.balance+=o;$('msg').textContent='Restored '+o+'.';save();render()};
-$('reset').onclick=()=>{if(confirm('Start a new table and clear this balance?')){s=null;save();render()}};
-setSeats();render();
-</script></html>+amount+' chip.';return}s.balance-=amount;s.taps.push(amount);$('msg').textContent=color+' chip: −'+amount;save();render()};$('chips').append(b)}
-$('count').oninput=setSeats;$('right').onchange=setSeats;
-$('form').onsubmit=e=>{e.preventDefault();const n=Number($('count').value),balance=Number($('start').value);if(!Number.isInteger(n)||n<2||n>20||!Number.isSafeInteger(balance)||balance<0||$('start').value==='')return;s={n,balance,blind:$('right').value==='yes'?n-1:Number($('seat').value),hand:1,taps:[]};$('msg').textContent='';save();render()};
-$('next').onclick=()=>{s.blind=(s.blind+1)%s.n;s.hand++;s.taps=[];$('msg').textContent='';save();render()};
-$('undo').onclick=()=>{if(!s.taps.length)return;const o=s.taps.pop();s.balance+=o;$('msg').textContent='Restored '+o+'.';save();render()};
-$('reset').onclick=()=>{if(confirm('Start a new table and clear this balance?')){s=null;save();render()}};
-setSeats();render();
-</script></html>+amount;const t=document.createElement('span');t.textContent=color;b.append(t);
- b.onclick=()=>{if(!s)return;if(amount>s.balance){$('msg').textContent='Not enough balance for a '+amount+' chip.';return}s.balance-=amount;s.taps.push(amount);$('msg').textContent=color+' chip: −'+amount;save();render()};$('chips').append(b)}
-$('count').oninput=setSeats;$('right').onchange=setSeats;
-$('form').onsubmit=e=>{e.preventDefault();const n=Number($('count').value),balance=Number($('start').value);if(!Number.isInteger(n)||n<2||n>20||!Number.isSafeInteger(balance)||balance<0||$('start').value==='')return;s={n,balance,blind:$('right').value==='yes'?n-1:Number($('seat').value),hand:1,taps:[]};$('msg').textContent='';save();render()};
-$('next').onclick=()=>{s.blind=(s.blind+1)%s.n;s.hand++;s.taps=[];$('msg').textContent='';save();render()};
-$('undo').onclick=()=>{if(!s.taps.length)return;const o=s.taps.pop();s.balance+=o;$('msg').textContent='Restored '+o+'.';save();render()};
 $('reset').onclick=()=>{if(confirm('Start a new table and clear this balance?')){s=null;save();render()}};
 setSeats();render();
 </script></html>
